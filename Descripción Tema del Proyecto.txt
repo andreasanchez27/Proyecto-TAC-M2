@@ -1,0 +1,9 @@
+Título: Detector de ataques de fuerza bruta para servidores pequeños
+
+Problema y a quién afecta: Una cuenta puede recibir cientos de intentos de acceso fallidos sin que nadie lo note. Afecta sobre todo a administradores de servidores pequeños, que no tienen un equipo de seguridad ni herramientas de monitorización.
+
+Qué hará el prototipo: Un panel web que lee un CSV ficticio de logins (usuario, IP, fecha y resultado), marca las cuentas sospechosas y registra la solución aplicada, por ejemplo un bloqueo temporal de la cuenta.
+
+Decisión técnica a estudiar: Comparar dos estrategias de detección: bloquear la cuenta tras N fallos seguidos, o usar una ventana deslizante temporal (por ejemplo, 5 fallos en 2 minutos y espera de 2 minutos). Quiero ver cuál detecta mejor los ataques lentos y cuál bloquea menos a usuarios legítimos.
+
+Cómo comprobaré que funciona: Generaré un CSV sintético con tráfico normal y dos ataques simulados, uno rápido y otro lento. Mediré con ambas estrategias cuántos ataques detectan y cuántos falsos positivos producen, y añadiré tests automáticos (pytest) que verifiquen los resultados esperados.
