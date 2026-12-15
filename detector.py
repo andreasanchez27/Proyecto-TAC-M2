@@ -1,20 +1,40 @@
-"""Detector de fuerza bruta: compara dos estrategias y genera un panel HTML."""
-import csv, html
+"""Detector de fuerza bruta: lectura de logs, dos estrategias y registro de acciones."""
+import csv
 from collections import defaultdict, deque
 from datetime import datetime, timedelta
 
-N = 5                                   # fallos para marcar la cuenta
-VENTANA = timedelta(minutes=2)          # ventana deslizante
-BLOQUEO = timedelta(minutes=2)          # tiempo de espera tras detección
+N_DEFECTO = 5
+VENTANA_DEFECTO = timedelta(minutes=2)
+BLOQUEO = timedelta(minutes=2)
+COLUMNAS = {"timestamp", "usuario", "ip", "resultado"}
+
 
 def leer(ruta):
-    with open(ruta, newline="") as f:
-        for fila in csv.DictReader(f):
-            fila["timestamp"] = datetime.fromisoformat(fila["timestamp"])
-            yield fila
+    """Lee el CSV. Devuelve (eventos ordenados, nº de filas descartadas).
 
-def detectar_contador(eventos, n=N):
-    """Estrategia A: N fallos consecutivos (se reinicia con un login OK)."""
+    Las filas mal formadas se descartan y se cuentan (no tumban el análisis).
+    Si faltan columnas obligatorias lanza ValueError.
+    """
+    eventos, descartados = [], 0
+    with open(ruta, newline="") as f:
+        lector = csv.DictReader(f)
+        if not COLUMNAS <= set(lector.fieldnames or []):
+            raise ValueError(f"El CSV necesita las columnas {sorted(COLUMNAS)}")
+        for fila in lector:
+            try:
+                fila["timestamp"] = datetime.fromisoformat(fila["timestamp"])
+                if fila["resultado"] not in ("OK", "FAIL") or not fila["usuario"]:
+                    raise ValueError
+            except (ValueError, TypeError):
+                descartados += 1
+                continue
+            eventos.append(fila)
+    eventos.sort(key=lambda e: e["timestamp"])
+    return eventos, descartados
+
+
+def detectar_contador(eventos, n=N_DEFECTO):
+    """Estrategia A: N fallos seguidos; un login correcto reinicia el contador."""
     seguidos, marcadas = defaultdict(int), {}
     for e in eventos:
         u = e["usuario"]
@@ -26,8 +46,9 @@ def detectar_contador(eventos, n=N):
             seguidos[u] = 0
     return marcadas
 
-def detectar_ventana(eventos, n=N, ventana=VENTANA):
-    """Estrategia B: N fallos dentro de una ventana deslizante de tiempo."""
+
+def detectar_ventana(eventos, n=N_DEFECTO, ventana=VENTANA_DEFECTO):
+    """Estrategia B: N fallos dentro de una ventana deslizante (límite inclusivo)."""
     recientes, marcadas = defaultdict(deque), {}
     for e in eventos:
         if e["resultado"] != "FAIL":
@@ -41,31 +62,32 @@ def detectar_ventana(eventos, n=N, ventana=VENTANA):
             marcadas[u] = (t, e["ip"])
     return marcadas
 
+
+def detectar(eventos, estrategia="B", n=N_DEFECTO, ventana=VENTANA_DEFECTO):
+    if estrategia == "A":
+        return detectar_contador(eventos, n)
+    return detectar_ventana(eventos, n, ventana)
+
+
 def registrar_solucion(marcadas, ruta="acciones.log"):
+    """Registra el bloqueo temporal de cada cuenta marcada (refleja la última ejecución)."""
     with open(ruta, "w") as f:
         for u, (t, ip) in marcadas.items():
-            hasta = t + BLOQUEO
-            f.write(f"{t.isoformat()} BLOQUEO usuario={u} ip={ip} hasta={hasta.isoformat()}\n")
+            f.write(f"{t.isoformat()} BLOQUEO usuario={u} ip={ip} "
+                    f"hasta={(t + BLOQUEO).isoformat()}\n")
 
-def panel_html(a, b, total, ruta="panel.html"):
-    usuarios = sorted(set(a) | set(b))
-    filas = "".join(
-        f"<tr><td>{html.escape(u)}</td><td>{'🚩' if u in a else '—'}</td>"
-        f"<td>{'🚩' if u in b else '—'}</td>"
-        f"<td>{html.escape((b.get(u) or a.get(u))[1])}</td></tr>" for u in usuarios)
-    with open(ruta, "w", encoding="utf-8") as f:
-        f.write(f"""<!doctype html><meta charset="utf-8"><title>Detector</title>
-<style>body{{font-family:sans-serif;max-width:700px;margin:2rem auto}}
-td,th{{border:1px solid #ccc;padding:6px 12px}}table{{border-collapse:collapse}}</style>
-<h1>Detector de fuerza bruta</h1>
-<p>{total} eventos analizados · umbral N={N} · ventana {int(VENTANA.total_seconds())}s</p>
-<table><tr><th>Cuenta</th><th>A: contador</th><th>B: ventana</th><th>IP origen</th></tr>{filas}</table>
-<p><small>Acciones registradas en acciones.log</small></p>""")
 
 if __name__ == "__main__":
-    eventos = list(leer("logins.csv"))
-    a, b = detectar_contador(eventos), detectar_ventana(eventos)
-    registrar_solucion(b)
-    panel_html(a, b, len(eventos))
-    print("A (contador):", sorted(a))
-    print("B (ventana): ", sorted(b))
+    import argparse
+    p = argparse.ArgumentParser(description="Detector de fuerza bruta")
+    p.add_argument("csv", nargs="?", default="logins.csv")
+    p.add_argument("-n", type=int, default=N_DEFECTO)
+    p.add_argument("--ventana", type=int, default=int(VENTANA_DEFECTO.total_seconds()),
+                   help="segundos (solo estrategia B)")
+    p.add_argument("--estrategia", choices=["A", "B"], default="B")
+    a = p.parse_args()
+    eventos, desc = leer(a.csv)
+    marcadas = detectar(eventos, a.estrategia, a.n, timedelta(seconds=a.ventana))
+    registrar_solucion(marcadas)
+    print(f"{len(eventos)} eventos ({desc} filas descartadas) · estrategia {a.estrategia}")
+    print("Cuentas marcadas:", sorted(marcadas) or "ninguna")
