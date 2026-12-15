@@ -18,10 +18,14 @@ Descarga la carpeta, abre una terminal dentro de ella y ejecuta:
 En el panel se puede cambiar la estrategia (A/B), N y la ventana en segundos.
 
 ## Decisión técnica (en evaluación)
-| Estrategia | Detecta ataque rápido (admin) | Detecta ataque lento (carla) |
-|------------|-------------------------------|------------------------------|
-| N fallos seguidos | Sí                     | Sí                           |
-| ventana (5 fallos / 2 min)   | Sí          | **No**                       |
+| Configuración | Ataques detectados | Falsos positivos |
+|---|---|---|
+| A: 5 fallos seguidos | 2/2 | 1 (cuenta de servicio con 6 fallos espaciados 1 h) |
+| B: ventana de 2 min | 1/2 (pierde el ataque lento) | 0 |
+| B: ventana de 15 min | 2/2 | 0 |
+
+Conclusión provisoria: la ventana deslizante es más precisa, pero el tamaño de la
+ventana importa. Falta comprobarlo con más datos antes de cerrar la decisión.
 
 Conclusión provisional: la ventana deslizante evita bloquear a usuarios legítimos
 que fallan a lo largo del día, pero deja pasar ataques lentos. Falta probar una
