@@ -31,7 +31,5 @@ Conclusión provisional: la ventana deslizante evita bloquear a usuarios legíti
 que fallan a lo largo del día, pero deja pasar ataques lentos. Falta probar una
 ventana mayor (p. ej., 15 min) o combinar A+B.
 
-## Por hacer
-- [ ] Medir falsos positivos de A y B con los 300 eventos normales
-- [ ] Pruebas automáticas (pytest) para los dos detectores
-- [ ] Parametrizar N y la ventana por línea de comandos
+## Pruebas
+`test_detector.py`: casos normales, límite (N-1 fallos, ventana exacta de 120 s, login correcto que reinicia el contador) y fallos (CSV con filas mal formadas, CSV sin columnas, parámetros inválidos del panel).
