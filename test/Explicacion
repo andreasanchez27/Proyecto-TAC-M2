@@ -1,0 +1,8 @@
+CARPETA TESTS (tests/)
+
+Aquí están las pruebas automáticas para comprobar que el proyecto hace lo que debe.
+
+Que hay dentro:
+
+- tests/test_detector.py
+  Son 16 tests automáticos que prueban un poco de todo: casos normales, casos límite, fallos y recuperación. Sirve para cumplir el requisito 3, que pide probar esos escenarios comparando el resultado esperado con el real.
