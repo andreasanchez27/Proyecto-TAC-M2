@@ -1,39 +1,57 @@
 # Detector de ataques de fuerza bruta para el Proyecto M2
 
-**Problema:** las cuentas de servidores pequeños reciben muchos intentos de inicio de sesión fallidos y nadie se da cuenta.
-**Prototipo:** lee `logins.csv` (datos ficticios), marca cuentas sospechosas con una de las dos estrategias, muestra el resultado en un panel web `panel.py` y registra la acción (bloqueo temporal de 2 min) en `acciones.log`.
+**Problema:** en servidores pequeños nadie revisa los registros y una cuenta puede recibir
+cientos de intentos de acceso fallidos sin que el administrador se entere.
+**Prototipo:** lee un CSV de logins (datos ficticios), marca las cuentas sospechosas con una de
+dos estrategias, las muestra en un panel web y registra la acción (bloqueo temporal de
+5 min) en `acciones.log`. El bloqueo se **registra**, no se aplica a ningún sistema real.
 
 ## Requisitos e instalación
-Python 3.10+. El prototipo solo usa la biblioteca estándar; `pytest` es solo para las pruebas.
+Python 3.10 o superior. El prototipo solo usa la biblioteca estándar; `pytest` es solo para las pruebas.
 Descarga la carpeta, abre una terminal dentro de ella y ejecuta:
   `pip install pytest`
 
-## Repetir proceso de ejecución
-    python3 generar_logs.py        # crea logins.csv 
-    python3 detector.py            # estrategia B o añadir --estrategia A
-    python3 evaluar.py             # compara estrategias (aciertos y falsos positivos)
-    python3 -m pytest -v           # 10 pruebas
+## Repetir la demostración en orden
+    python3 generar_logs.py        # crea logins.csv (363 eventos sintéticos, semilla 42)
+    python3 detector.py            # análisis por línea de comandos (estrategia B, 15 min)
+    python3 detector.py --estrategia A
     python3 panel.py               # panel en http://127.0.0.1:8000
+    python3 evaluar.py             # compara las estrategias (aciertos y falsos positivos)
+    python3 -m pytest -v           # 16 pruebas
 
-En el panel se puede cambiar la estrategia (A/B), N y la ventana en segundos.
+En el panel se cambian la estrategia (A/B), N y la ventana (segundos) y se pulsa «Analizar».
+Cada análisis reescribe `acciones.log`. Resultado esperado con los datos de ejemplo
+(estrategia B, N=5, 900 s): se marcan `admin` y `carla`.
 
-## Decisión técnica (en evaluación)
+## Estructura
+| Ruta | Contenido |
+|---|---|
+| `generar_logs.py` | Generador de datos sintéticos (tráfico normal + 4 escenarios) |
+| `detector.py` | Lectura/validación, estrategias A y B, registro de acciones |
+| `panel.py` | Panel web (HTTP, biblioteca estándar) |
+| `evaluar.py` | Aciertos y falsos positivos de cada configuración |
+| `tests/test_detector.py` | 16 pruebas (normal, límite, fallo, recuperación) |
+| `evidencias/` | Salidas guardadas: pytest, evaluación, demo, mutaciones, fallo sin CSV |
+| `docs/` | Diagrama de arquitectura (`.dot`, `.png`, `.pdf`) |
+| `relatorio/` | Nota técnica en LaTeX (`main-es.tex`) y PDF compilado |
+
+## Decisión técnica
+¿Cómo decidir que una cuenta está bajo ataque? A: N fallos seguidos. B: N fallos en una
+ventana deslizante. Resultado con 20 semillas (`evidencias/evaluacion.txt`):
+
 | Configuración | Ataques detectados | Falsos positivos |
 |---|---|---|
-| A: 5 fallos seguidos | 2/2 | 1 (cuenta de servicio con 6 fallos espaciados 1 h) |
-| B: ventana de 2 min | 1/2 (pierde el ataque lento) | 0 |
-| B: ventana de 15 min | 2/2 | 0 |
+| A: 5 fallos seguidos | 38/40 | 20 |
+| B: ventana 2 min | 20/40 | 0 |
+| B: ventana 5 min | 27/40 | 0 |
+| **B: ventana 15 min (elegida)** | **40/40** | **0** |
 
-Conclusión provisoria: la ventana deslizante es más precisa, pero el tamaño de la
-ventana importa. Falta comprobarlo con más datos antes de cerrar la decisión.
-
-Resultados con los datos sintéticos (`evaluacion.txt`)
+La hipótesis inicial (5 fallos en 2 min) quedó contradicha por los datos. Detalles en la nota técnica.
 
 ## Pruebas
-`test_detector.py`: casos normales, límite (N-1 fallos, ventana exacta de 120 s, login correcto que reinicia el contador) y fallos (CSV con filas mal formadas, CSV sin columnas, parámetros inválidos del panel).
+`python3 -m pytest -v` → 16 aprobadas (`evidencias/pytest.txt`). Se comprobó además con tres
+mutaciones deliberadas que las pruebas detectan errores (`evidencias/verificacion_mutaciones.txt`).
 
-## Limitaciones conocidas / pendiente
-- La estrategia A se retrasa si el dueño legítimo acierta durante el ataque (reinicia el contador).
-- La IP mostrada es la del evento que dispara la detección, no necesariamente la del atacante.
-- Datos solo sintéticos; el bloqueo se registra pero no se aplica a ningún sistema real.
-- Pendiente: nota técnica en LaTeX (`relatorio/`), comparación con soluciones existentes.
+## Limitaciones conocidas 
+Solo datos sintéticos; sin ataques distribuidos (muchas IPs/cuentas); el bloqueo no se aplica;
+el contador A se retrasa si el dueño legítimo acierta durante el ataque.
