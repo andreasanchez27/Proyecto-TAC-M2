@@ -1,0 +1,20 @@
+digraph G {
+  rankdir=LR; nodesep=0.25; ranksep=0.35; pad=0.1;
+  node [shape=box, style="rounded,filled", fillcolor="#eef3f7", color="#143B55", fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=9, color="#143B55"];
+  csv  [label="logins.csv\n(datos sintéticos)", shape=cylinder, fillcolor="#fff6dd"];
+  leer [label="leer()\nvalida columnas y filas"];
+  A    [label="Estrategia A\nN fallos seguidos"];
+  B    [label="Estrategia B\nventana deslizante"];
+  reg  [label="registrar_solucion()\nbloqueo 5 min"];
+  log  [label="acciones.log", shape=cylinder, fillcolor="#fff6dd"];
+  panel[label="panel.py\n(HTTP)"];
+  nav  [label="Administrador\n(navegador)", shape=ellipse, fillcolor="#e6f2e6"];
+  csv -> leer [label="filas"];
+  leer -> A [label="eventos"]; leer -> B;
+  A -> reg [label="cuentas\nmarcadas"]; B -> reg;
+  reg -> log;
+  nav -> panel [label="GET ?estrategia&n&ventana", constraint=false];
+  panel -> leer [style=dashed, constraint=false];
+  reg -> panel [style=dashed, label="HTML"];
+}
