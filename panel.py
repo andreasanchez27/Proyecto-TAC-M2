@@ -1,4 +1,4 @@
-"""Panel web (solo biblioteca estándar): http://127.0.0.1:8000/?estrategia=B&n=5&ventana=120"""
+"""Panel web (solo biblioteca estándar): http://127.0.0.1:8000/?estrategia=B&n=5&ventana=900"""
 import html, sys
 from datetime import timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -23,7 +23,7 @@ def parametros(query):
     estrategia = q.get("estrategia", ["B"])[0]
     if estrategia not in ("A", "B"):
         estrategia = "B"
-    return entero("n", 5, 1, 1000), entero("ventana", 120, 1, 86400), estrategia
+    return entero("n", 5, 1, 1000), entero("ventana", 900, 1, 86400), estrategia
 
 
 def render(eventos, descartados, marcadas, n, ventana, estrategia):
