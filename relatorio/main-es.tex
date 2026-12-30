@@ -6,7 +6,7 @@
 
 \begin{document}
 \cabecalho{TAC -- M2 -- Nota técnica}{Detector de ataques de fuerza bruta para servidores pequeños}
-  {Nombre del estudiante -- N.º de estudiante -- Curso 2026/27}
+  {Andrea Sánchez -- A052569 -- Curso 2026/27}
 
 \section{Problema y público objetivo}
 El usuario es el administrador de un servidor pequeño (una pyme, un club, un laboratorio) sin equipo de seguridad ni herramientas de monitorización. Su tarea es darse cuenta de que una cuenta recibe intentos de acceso fallidos de forma masiva. Hoy lo hace leyendo a mano el registro de intentos fallidos, por ejemplo con \texttt{lastb} \cite{lastb}, o configurando una herramienta como fail2ban \cite{fail2ban}. La dificultad concreta es que, en los datos ficticios del prototipo, un ataque de 40 fallos en unos dos minutos contra \texttt{admin} queda mezclado entre 363 eventos, y un ataque lento contra \texttt{carla} (un fallo cada 90 s) es casi invisible a simple vista. No se prevé monetizar el proyecto.
