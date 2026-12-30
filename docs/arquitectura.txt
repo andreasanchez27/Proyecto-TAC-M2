@@ -1,1 +1,10 @@
-Diagrama de la solución y del recorrido de los datos
+ESTRUCTURA DE DOCUMENTACIÓN (docs/)
+
+- docs/arquitectura.dot
+  Código fuente del diagrama de arquitectura.
+
+- docs/arquitectura.png
+  Imagen exportada del diagrama de arquitectura, pensada para una consulta rápida y visual directamente en el repositorio.
+
+- docs/arquitectura.pdf
+  Versión vectorial del diagrama de arquitectura, preparada para el documento LaTeX.
