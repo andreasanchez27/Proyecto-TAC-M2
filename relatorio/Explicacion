@@ -1,0 +1,20 @@
+CARPETA RELATORIO (relatorio/)
+
+Aquí está todo lo necesario para la nota técnica en PDF, tanto el archivo final como los archivos fuente para poder volver a generarlo si hace falta.
+
+Que hay dentro:
+
+- main-es.tex
+  El texto de la nota técnica en LaTeX. Es la plantilla que dio el profesor, pero ya rellenada y adaptada a mi proyecto.
+
+- preambulo.tex
+  La configuración del diseño (márgenes, fuentes, tablas, etc.).
+
+- referencias.bib
+  Las tres fuentes que cito en el trabajo (lastb, fail2ban y OWASP), para que las conclusiones importantes tengan respaldo.
+
+- figuras/arquitectura.pdf
+  Una copia del diagrama que usa el documento LaTeX. Está aquí porque se pide que esta carpeta tenga todo lo necesario para recompilar el PDF.
+
+- main-es.pdf
+  El PDF ya compilado. Es lo mismo que nota_tecnica.pdf, guardado aquí dentro para que al comprimir el zip esté todo completo.
