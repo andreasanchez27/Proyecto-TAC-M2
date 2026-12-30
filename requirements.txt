@@ -1,0 +1,9 @@
+# Detector de ataques de fuerza bruta (TAC M2)
+# Python 3.10 o superior.
+#
+# En ejecución NO hay dependencias externas: generar_logs.py, detector.py,
+# panel.py y evaluar.py solo usan la biblioteca estándar de Python.
+
+# Solo para las pruebas automáticas (python3 -m pytest -v).
+# Versión con la que se comprobó el proyecto: 9.2.0.
+pytest>=8.0
