@@ -1,11 +1,11 @@
 """Detector de fuerza bruta: lectura de logs, dos estrategias y registro de acciones."""
 import csv
-from collections import defaultdict, deque
+from collections import defaultdict, deque, Counter
 from datetime import datetime, timedelta
 
 N_DEFECTO = 5
-VENTANA_DEFECTO = timedelta(minutes=2)
-BLOQUEO = timedelta(minutes=2)
+VENTANA_DEFECTO = timedelta(minutes=15)   # decidida con evaluar.py (ver README)
+BLOQUEO = timedelta(minutes=5)            # OWASP WSTG: 5-30 min es un compromiso razonable
 COLUMNAS = {"timestamp", "usuario", "ip", "resultado"}
 
 
@@ -32,6 +32,10 @@ def leer(ruta):
     eventos.sort(key=lambda e: e["timestamp"])
     return eventos, descartados
 
+def _ip_principal(ips):
+    """IP que más fallos acumula entre los contados (la del probable atacante)."""
+    return Counter(ips).most_common(1)[0][0]
+    
 
 def detectar_contador(eventos, n=N_DEFECTO):
     """Estrategia A: N fallos seguidos; un login correcto reinicia el contador."""
@@ -39,11 +43,11 @@ def detectar_contador(eventos, n=N_DEFECTO):
     for e in eventos:
         u = e["usuario"]
         if e["resultado"] == "FAIL":
-            seguidos[u] += 1
-            if seguidos[u] >= n and u not in marcadas:
-                marcadas[u] = (e["timestamp"], e["ip"])
+            seguidos[u].append(e["ip])
+            if len(seguidos[u]) >= n and u not in marcadas:
+                marcadas[u] = (e["timestamp"], _ip_principal(seguidos[u]))
         else:
-            seguidos[u] = 0
+            seguidos[u] = []
     return marcadas
 
 
@@ -55,11 +59,11 @@ def detectar_ventana(eventos, n=N_DEFECTO, ventana=VENTANA_DEFECTO):
             continue
         u, t = e["usuario"], e["timestamp"]
         q = recientes[u]
-        q.append(t)
-        while q and t - q[0] > ventana:
+        q.append((t, e["ip"]))
+        while q and t - q[0][0] > ventana:
             q.popleft()
         if len(q) >= n and u not in marcadas:
-            marcadas[u] = (t, e["ip"])
+            marcadas[u] = (t, _ip_principal(ip for _, ip in q))
     return marcadas
 
 
