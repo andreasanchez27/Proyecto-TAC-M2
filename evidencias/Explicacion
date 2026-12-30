@@ -1,0 +1,23 @@
+CARPETA EVIDENCIAS (evidencias/)
+
+Esta carpeta está aquí para guardar pruebas de que todo funciona y  para no tener que depender de una única ejecución para mostrar los resultados.
+
+Que hay dentro:
+
+- evidencias/pytest.txt
+  Lo que salió al pasar los tests automáticos (casos normales, raros, fallos y recuperación), para demostrar que todos pasan.
+
+- evidencias/evaluacion.txt
+  Las tablas de aciertos y falsos positivos que justifican haber elegido la ventana de 15 min.
+
+- evidencias/verificacion_mutaciones.txt
+  Lo que pasa cuando rompes el código a propósito: sirve para ver que los tests sí detectan fallos de verdad.
+
+- evidencias/panel_sin_csv.txt
+  Qué responde el panel si falta logins.csv, para enseñar que aguanta bien cuando falta algo.
+
+- evidencias/demo_cli.txt, evidencias/panel_demo_A.html y evidencias/panel_demo_B.html
+  Capturas/salidas guardadas de la demo por si algo falla o no arranca en el momento de presentarlo.
+
+- evidencias/acciones_ejemplo.log
+  Un ejemplo de cómo se ve el log de bloqueos (el real se crea al ejecutar y no se sube a Git).
