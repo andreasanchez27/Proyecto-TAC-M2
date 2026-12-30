@@ -1,0 +1,4 @@
+363 eventos (0 filas descartadas) · estrategia B
+Cuentas marcadas: ['admin', 'carla']
+363 eventos (0 filas descartadas) · estrategia A
+Cuentas marcadas: ['admin', 'carla', 'servicio']

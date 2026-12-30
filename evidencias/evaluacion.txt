@@ -1,0 +1,13 @@
+TABLA 1 · logins.csv (semilla 42)
+Configuración        Detectados  Falsos pos.   Marcadas
+A  contador (N=5)          2/2            1   ['admin', 'carla', 'servicio']
+B  ventana 2 min           1/2            0   ['admin']
+B  ventana 5 min           2/2            0   ['admin', 'carla']
+B  ventana 15 min          2/2            0   ['admin', 'carla']
+
+TABLA 2 · 20 semillas (tráfico normal distinto en cada una)
+Configuración          Detectados  Falsos pos. (total)
+A  contador (N=5)          38/40                   20
+B  ventana 2 min           20/40                    0
+B  ventana 5 min           27/40                    0
+B  ventana 15 min          40/40                    0

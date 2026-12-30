@@ -1,0 +1,15 @@
+MUTACIÓN 1: '>' -> '>=' en el borde de la ventana
+FAILED tests/test_detector.py::test_limite_ventana_exacta_inclusiva - Asserti...
+1 failed, 15 passed in 0.05s
+
+MUTACIÓN 2: el login correcto ya no reinicia el contador
+FAILED tests/test_detector.py::test_limite_login_correcto_reinicia_contador
+FAILED tests/test_detector.py::test_recuperacion_contador_se_retrasa_si_el_dueno_acierta_durante_el_ataque
+2 failed, 14 passed in 0.05s
+
+MUTACIÓN 3: la IP atribuida es la del último evento
+FAILED tests/test_detector.py::test_normal_ip_atribuida_es_la_del_atacante_aunque_dispare_otra
+1 failed, 15 passed in 0.05s
+
+Código original restaurado:
+16 passed in 0.04s

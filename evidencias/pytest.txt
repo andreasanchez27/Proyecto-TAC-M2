@@ -1,0 +1,25 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /mnt/user-data/outputs/detector-fuerza-bruta
+plugins: platformdirs-4.13.0
+collecting ... collected 16 items
+
+tests/test_detector.py::test_normal_pocos_fallos_no_marca PASSED         [  6%]
+tests/test_detector.py::test_normal_ataque_rapido_se_detecta_en_el_quinto_fallo PASSED [ 12%]
+tests/test_detector.py::test_normal_ip_atribuida_es_la_del_atacante_aunque_dispare_otra PASSED [ 18%]
+tests/test_detector.py::test_normal_parametros_por_defecto PASSED        [ 25%]
+tests/test_detector.py::test_limite_n_menos_uno_no_marca PASSED          [ 31%]
+tests/test_detector.py::test_limite_ventana_exacta_inclusiva PASSED      [ 37%]
+tests/test_detector.py::test_limite_login_correcto_reinicia_contador PASSED [ 43%]
+tests/test_detector.py::test_limite_ataque_lento_ventana_corta_no_lo_ve_ventana_larga_si PASSED [ 50%]
+tests/test_detector.py::test_limite_cuenta_de_servicio_falso_positivo_del_contador PASSED [ 56%]
+tests/test_detector.py::test_recuperacion_contador_se_retrasa_si_el_dueno_acierta_durante_el_ataque PASSED [ 62%]
+tests/test_detector.py::test_fallo_filas_mal_formadas_se_descartan PASSED [ 68%]
+tests/test_detector.py::test_fallo_csv_sin_columnas PASSED               [ 75%]
+tests/test_detector.py::test_fallo_csv_inexistente PASSED                [ 81%]
+tests/test_detector.py::test_fallo_parametros_invalidos_del_panel_vuelven_a_defecto PASSED [ 87%]
+tests/test_detector.py::test_registro_de_accion PASSED                   [ 93%]
+tests/test_detector.py::test_generador_es_reproducible_y_contiene_los_escenarios PASSED [100%]
+
+============================== 16 passed in 0.04s ==============================
